@@ -23,20 +23,6 @@ logger = logging.getLogger(__name__)
 # Create your views here.
 
 # Create a `login_request` view to handle sign in request
-@csrf_exempt
-def login_user(request):
-    # Get username and password from request.POST dictionary
-    data = json.loads(request.body)
-    username = data['userName']
-    password = data['password']
-    # Try to check if provide credential can be authenticated
-    user = authenticate(username=username, password=password)
-    data = {"userName": username}
-    if user is not None:
-        # If user is valid, call login method to login current user
-        login(request, user)
-        data = {"userName": username, "status": "Authenticated"}
-    return JsonResponse(data)
 
 # Create a `logout_request` view to handle sign out request
 # def logout_request(request):
@@ -63,3 +49,126 @@ def login_user(request):
 # Create a `add_review` view to submit a review
 # def add_review(request):
 # ...
+
+
+from django.contrib.auth.models import User
+from django.contrib.auth import login, logout, authenticate
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+@csrf_exempt
+def login_user(request):
+    """Authenticate a registered user."""
+
+    if request.method != "POST":
+        return JsonResponse(
+            {"error": "Method not allowed"},
+            status=405
+        )
+
+    try:
+        data = json.loads(request.body)
+        username = data['userName']
+        password = data['password']
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse(
+            {"error": "Invalid request"},
+            status=400
+        )
+
+    user = authenticate(
+        request,
+        username=username,
+        password=password
+    )
+
+    data = {"userName": username}
+
+    if user is not None:
+        login(request, user)
+
+        data = {
+            "userName": username,
+            "status": "Authenticated"
+        }
+
+    return JsonResponse(data)
+
+
+def logout_request(request):
+    """Terminate the authenticated user session."""
+
+    logout(request)
+
+    data = {"userName": ""}
+
+    return JsonResponse(data)
+
+
+@csrf_exempt
+def registration(request):
+    """Register a new user and establish a session."""
+
+    if request.method != "POST":
+        return JsonResponse(
+            {"error": "Method not allowed"},
+            status=405
+        )
+
+    try:
+        data = json.loads(request.body)
+
+        username = data['userName']
+        password = data['password']
+        first_name = data['firstName']
+        last_name = data['lastName']
+        email = data['email']
+
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse(
+            {"error": "Invalid registration data"},
+            status=400
+        )
+
+    if not username or not password:
+        return JsonResponse(
+            {"error": "Username and password are required"},
+            status=400
+        )
+
+    username_exist = User.objects.filter(
+        username=username
+    ).exists()
+
+    if not username_exist:
+
+        user = User.objects.create_user(
+            username=username,
+            first_name=first_name,
+            last_name=last_name,
+            password=password,
+            email=email
+        )
+
+        login(request, user)
+
+        data = {
+            "userName": username,
+            "status": "Authenticated"
+        }
+
+        return JsonResponse(data)
+
+    else:
+
+        data = {
+            "userName": username,
+            "error": "Already Registered"
+        }
+
+        return JsonResponse(data)

@@ -150,3 +150,18 @@ STATICFILES_DIRS = list(globals().get("STATICFILES_DIRS", []))
 
 if CAPSTONE_STATIC_DIR not in STATICFILES_DIRS:
     STATICFILES_DIRS.append(CAPSTONE_STATIC_DIR)
+
+
+# React frontend build configuration
+for frontend_directory in [
+    'frontend/static',
+    'frontend/build',
+    'frontend/build/static',
+]:
+    frontend_path = os.path.join(BASE_DIR, frontend_directory)
+
+    if frontend_path not in TEMPLATES[0]['DIRS']:
+        TEMPLATES[0]['DIRS'].append(frontend_path)
+
+    if frontend_path not in STATICFILES_DIRS:
+        STATICFILES_DIRS.append(frontend_path)
