@@ -1,68 +1,170 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <!-- Link the style sheet here -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Best Cars - About Us</title>
+
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+        }
+
+        .about-nav {
+            background-color: darkturquoise;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .about-nav a {
+            color: #222;
+            font-size: 18px;
+            text-decoration: none;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .about-section {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .team-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .team-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 25px;
+            width: 320px;
+            max-width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .team-card img {
+            width: 140px;
+            height: 140px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 20px;
+        }
+
+        .team-card h3 {
+            font-size: 22px;
+        }
+
+        .team-card p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .job-title {
+            color: #555;
+            font-weight: bold;
+        }
+    </style>
 </head>
-<div>
-  <nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
-    <div class="container-fluid">
-      <h2 style="padding-right: 5%;">Dealerships</h2>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarText">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" aria-current="page" href="/">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" style="font-size: larger;" href="/about">About Us</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" href="/contact">Contact Us</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-  
-    <div class="card" style="width: 80%;margin: auto; margin-top:5%;">
-      <div class="banner" name="about-header">
-      <!-- Insert header information here -->
-      </div>
-      <div style="display: flex;flex-direction: row; margin:auto">
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person1</p>
-          <p>Person1 Title</p>
-          <p class="card-text">Some text that explains the person1 in about 2 short sentences</p>
-          <p>person1@example.com</p>
-        </div>
-      </div>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person2</p>
-          <p>Person2 Title</p>
-          <p class="card-text">Some text that explains the person2 in about 2 short sentences</p>
-          <p>person2@example.com</p>
-        </div>
-      </div>
+<body>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person3</p>
-          <p>Person3 Title</p>
-          <p class="card-text">Some text that explains the person3 in about 2 short sentences</p>
-          <p>person3@example.com</p>
-        </div>
-      </div>
-    </div>
-    </div>
-    </div>
-    
-</div>
+    <nav class="navbar about-nav">
+        <span class="brand">Dealerships</span>
+        <a href="/">Home</a>
+        <a href="/about/" aria-current="page">About Us</a>
+        <a href="/contact/">Contact Us</a>
+    </nav>
 
+    <main class="about-section">
+
+        <h1>About Us</h1>
+
+        <h2>Welcome to Best Cars Dealership</h2>
+
+        <p>
+            Best Cars is a national car dealership committed to
+            helping customers find quality vehicles and make
+            informed purchasing decisions.
+        </p>
+
+        <p>
+            Our dealership review platform provides transparent
+            customer feedback and information about dealerships
+            across the United States.
+        </p>
+
+        <h2>Meet Our Team</h2>
+
+        <div class="team-container">
+
+            <div class="card team-card">
+                <img src="/static/person.png" alt="Team member icon">
+
+                <h3>Alex Morgan</h3>
+
+                <p class="job-title">Managing Director</p>
+
+                <p class="card-text">
+                    Responsible for dealership operations and
+                    business strategy. Committed to delivering
+                    excellent customer service.
+                </p>
+
+                <p>person1@example.com</p>
+            </div>
+
+            <div class="card team-card">
+                <img src="/static/person.png" alt="Team member icon">
+
+                <h3>Jordan Taylor</h3>
+
+                <p class="job-title">Sales Manager</p>
+
+                <p class="card-text">
+                    Helps customers find vehicles that meet their
+                    needs. Oversees sales and dealership partnerships.
+                </p>
+
+                <p>person2@example.com</p>
+            </div>
+
+            <div class="card team-card">
+                <img src="/static/person.png" alt="Team member icon">
+
+                <h3>Casey Miller</h3>
+
+                <p class="job-title">Customer Relations Manager</p>
+
+                <p class="card-text">
+                    Manages customer feedback and service quality.
+                    Ensures customers receive reliable support.
+                </p>
+
+                <p>person3@example.com</p>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
 </html>

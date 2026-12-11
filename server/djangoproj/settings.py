@@ -136,3 +136,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATICFILES_DIRS = []
 
+
+
+# Capstone static page configuration
+from pathlib import Path
+
+CAPSTONE_STATIC_DIR = Path(BASE_DIR) / "frontend" / "static"
+
+if CAPSTONE_STATIC_DIR not in TEMPLATES[0]["DIRS"]:
+    TEMPLATES[0]["DIRS"].append(CAPSTONE_STATIC_DIR)
+
+STATICFILES_DIRS = list(globals().get("STATICFILES_DIRS", []))
+
+if CAPSTONE_STATIC_DIR not in STATICFILES_DIRS:
+    STATICFILES_DIRS.append(CAPSTONE_STATIC_DIR)
