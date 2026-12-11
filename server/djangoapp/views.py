@@ -172,3 +172,163 @@ def registration(request):
         }
 
         return JsonResponse(data)
+
+
+from .models import CarMake, CarModel
+from .populate import initiate
+from django.http import JsonResponse
+
+
+def get_cars(request):
+    count = CarMake.objects.filter().count()
+    print(count)
+
+    if count == 0:
+        initiate()
+
+    car_models = CarModel.objects.select_related('car_make')
+
+    cars = []
+
+    for car_model in car_models:
+        cars.append({
+            "CarModel": car_model.name,
+            "CarMake": car_model.car_make.name
+        })
+
+    return JsonResponse({"CarModels": cars})
+
+
+from .restapis import get_request, analyze_review_sentiments, post_review
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from urllib.parse import quote
+import json
+
+
+def get_dealerships(request, state="All"):
+    if state.lower() == "all":
+        endpoint = "/fetchDealers"
+    else:
+        endpoint = "/fetchDealers/" + quote(state, safe="")
+
+    dealerships = get_request(endpoint)
+
+    if dealerships is None:
+        return JsonResponse(
+            {"status": 502, "dealers": []},
+            status=502
+        )
+
+    return JsonResponse({
+        "status": 200,
+        "dealers": dealerships
+    })
+
+
+def get_dealer_details(request, dealer_id):
+    dealership = get_request(
+        "/fetchDealer/" + str(dealer_id)
+    )
+
+    if dealership is None:
+        return JsonResponse(
+            {"status": 502, "dealer": []},
+            status=502
+        )
+
+    return JsonResponse({
+        "status": 200,
+        "dealer": dealership
+    })
+
+
+def get_dealer_reviews(request, dealer_id):
+    reviews = get_request(
+        "/fetchReviews/dealer/" + str(dealer_id)
+    )
+
+    if reviews is None:
+        return JsonResponse(
+            {"status": 502, "reviews": []},
+            status=502
+        )
+
+    reviews.sort(
+        key=lambda item: item.get("id", 0),
+        reverse=True
+    )
+
+    for review in reviews:
+        result = analyze_review_sentiments(
+            review.get("review", "")
+        )
+
+        if isinstance(result, dict):
+            review["sentiment"] = result.get(
+                "sentiment", "unknown"
+            )
+        else:
+            review["sentiment"] = "unknown"
+
+    return JsonResponse({
+        "status": 200,
+        "reviews": reviews
+    })
+
+
+@csrf_exempt
+def add_review(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"status": 403, "error": "Authentication required"},
+            status=403
+        )
+
+    if request.method != "POST":
+        return JsonResponse(
+            {"status": 405, "error": "POST required"},
+            status=405
+        )
+
+    try:
+        data = json.loads(request.body)
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid review")
+
+        data["name"] = (
+            request.user.get_full_name()
+            or request.user.username
+        )
+
+        data["user_id"] = request.user.id
+
+        if not str(data.get("review", "")).strip():
+            return JsonResponse(
+                {"status": 400, "error": "Review is required"},
+                status=400
+            )
+
+        data["dealership"] = int(data["dealership"])
+
+        data["car_year"] = int(data["car_year"])
+
+    except (ValueError, TypeError, KeyError):
+        return JsonResponse(
+            {"status": 400, "error": "Invalid review data"},
+            status=400
+        )
+
+    response = post_review(data)
+
+    if response is None:
+        return JsonResponse(
+            {"status": 502, "error": "Review submission failed"},
+            status=502
+        )
+
+    return JsonResponse({
+        "status": 200,
+        "review": response
+    })

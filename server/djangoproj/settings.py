@@ -165,3 +165,16 @@ for frontend_directory in [
 
     if frontend_path not in STATICFILES_DIRS:
         STATICFILES_DIRS.append(frontend_path)
+
+
+# Skills Network Docker lab CSRF configuration
+CSRF_TRUSTED_ORIGINS = list(
+    globals().get("CSRF_TRUSTED_ORIGINS", [])
+)
+
+CSRF_TRUSTED_ORIGINS += [
+    "https://u0xkvyk-8000.theiadockertext-0-labs-prod-theiak8s-4-tor01.proxy.cognitiveclass.ai",
+    "https://*.proxy.cognitiveclass.ai",
+]
+
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(CSRF_TRUSTED_ORIGINS))
