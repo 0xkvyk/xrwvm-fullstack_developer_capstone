@@ -1,0 +1,104 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-lint:
+    name: Python Linting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r server/requirements.txt
+          pip install flake8
+
+      - name: Lint Python source code
+        run: |
+          flake8 server/djangoapp server/djangoproj \
+            --select=E9,F63,F7,F82 \
+            --show-source \
+            --statistics \
+            --exclude=migrations,__pycache__
+
+  javascript-lint:
+    name: JavaScript Linting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        working-directory: server/frontend
+        run: npm ci
+
+      - name: Lint React source code
+        working-directory: server/frontend
+        run: npx eslint src --ext .js,.jsx
+
+      - name: Validate Express source code
+        working-directory: server/database
+        run: |
+          node --check app.js
+          node --check dealership.js
+          node --check review.js
+
+  application-build:
+    name: Application Build
+    runs-on: ubuntu-latest
+    needs: [python-lint, javascript-lint]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        working-directory: server/frontend
+        run: npm ci
+
+      - name: Build React frontend
+        working-directory: server/frontend
+        env:
+          CI: 'false'
+        run: npm run build
+
+      - name: Install Django dependencies
+        run: pip install -r server/requirements.txt
+
+      - name: Django system check
+        working-directory: server
+        run: python manage.py check
+
+      - name: Apply database migrations
+        working-directory: server
+        run: python manage.py migrate
