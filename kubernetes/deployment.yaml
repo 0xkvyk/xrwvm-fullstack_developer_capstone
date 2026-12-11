@@ -1,0 +1,163 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo-db
+  template:
+    metadata:
+      labels:
+        app: mongo-db
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:latest
+          ports:
+            - containerPort: 27017
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1024Mi
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+          readinessProbe:
+            tcpSocket:
+              port: 27017
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: mongo-data
+          emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-db
+spec:
+  type: ClusterIP
+  selector:
+    app: mongo-db
+  ports:
+    - port: 27017
+      targetPort: 27017
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nodeapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nodeapp
+  template:
+    metadata:
+      labels:
+        app: nodeapp
+    spec:
+      imagePullSecrets:
+        - name: icr
+      containers:
+        - name: nodeapp
+          image: us.icr.io/sn-labs-u0xkvyk/nodeapp:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3030
+          env:
+            - name: MONGODB_URL
+              value: "mongodb://mongo-db:27017/"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /fetchDealers
+              port: 3030
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  type: ClusterIP
+  selector:
+    app: nodeapp
+  ports:
+    - port: 3030
+      targetPort: 3030
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bestcars
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bestcars
+  template:
+    metadata:
+      labels:
+        app: bestcars
+    spec:
+      imagePullSecrets:
+        - name: icr
+      containers:
+        - name: bestcars
+          image: us.icr.io/sn-labs-u0xkvyk/bestcars:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: backend_url
+              value: "http://api:3030"
+            - name: sentiment_analyzer_url
+              value: "https://sentiment-analyzer.2i7f1o5rsegj.us-south.codeengine.appdomain.cloud/"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1024Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bestcars
+spec:
+  type: ClusterIP
+  selector:
+    app: bestcars
+  ports:
+    - port: 8000
+      targetPort: 8000
